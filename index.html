@@ -1,2 +1,516 @@
-# Paste the full index.html code from my earlier answer,
-# but ensure the line says: const API_BASE = '';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Digital Shield · Security</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+  <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Inter',sans-serif;background:#0b0e14;color:#e8edf5;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .auth-container{width:100%;max-width:1200px;padding:20px;margin:20px;display:grid;grid-template-columns:1fr 1fr;gap:40px;background:#0f141e;border-radius:32px;border:1px solid #1e2734;padding:40px}
+    .auth-container .col{display:flex;flex-direction:column;gap:20px}
+    .auth-container .col h2{font-size:28px;font-weight:600}
+    .auth-container .col p{color:#7a8ba0;font-size:15px}
+    .auth-container .col .brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+    .auth-container .col .brand i{font-size:36px;color:#3b8cff}
+    .auth-container .col .brand h1{font-size:26px;background:linear-gradient(135deg,#f0f6ff,#7aaaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .auth-container .col .brand span{font-size:14px;color:#7a8ba0;display:block;-webkit-text-fill-color:#7a8ba0}
+    .form-group{display:flex;flex-direction:column;gap:6px}
+    .form-group label{font-size:13px;color:#9aabbf;font-weight:500}
+    .form-group input{background:#1a2533;border:1px solid #1e2734;border-radius:12px;padding:12px 16px;color:#e8edf5;font-size:15px;transition:.2s}
+    .form-group input:focus{border-color:#3b8cff;outline:none;box-shadow:0 0 0 3px rgba(59,140,255,0.2)}
+    .checkbox-group{display:flex;align-items:center;gap:10px;font-size:14px;color:#9aabbf}
+    .checkbox-group input{width:18px;height:18px;accent-color:#3b8cff}
+    .forgot-link{color:#3b8cff;text-decoration:none;font-size:14px}
+    .btn-primary{background:#3b8cff;border:none;border-radius:30px;padding:14px;color:#fff;font-weight:600;font-size:16px;cursor:pointer;transition:.2s}
+    .btn-primary:hover{background:#2a7ae0}
+    .btn-outline{background:transparent;border:1px solid #2d4057;border-radius:30px;padding:14px;color:#e8edf5;font-weight:500;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s}
+    .btn-outline:hover{border-color:#3b8cff;color:#3b8cff}
+    .divider{display:flex;align-items:center;gap:16px;color:#5a6f84;font-size:14px}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:#1e2734}
+    .auth-footer{text-align:center;font-size:14px;color:#7a8ba0}
+    .auth-footer a{color:#3b8cff;text-decoration:none}
+    .features{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:10px}
+    .feature-card{background:#131b26;border-radius:16px;padding:18px;border:1px solid #1e2734}
+    .feature-card i{font-size:24px;color:#3b8cff;margin-bottom:8px}
+    .feature-card h4{font-size:16px;margin-bottom:4px}
+    .feature-card p{font-size:13px;color:#7a8ba0}
+    .tabs{display:flex;gap:4px;background:#131b26;border-radius:30px;padding:4px;margin-bottom:20px}
+    .tabs button{flex:1;padding:10px;background:transparent;border:none;border-radius:30px;color:#7a8ba0;font-weight:600;cursor:pointer;transition:.2s}
+    .tabs button.active{background:#1a2533;color:#e8edf5}
+    .tab-content{display:none;flex-direction:column;gap:16px}
+    .tab-content.active{display:flex}
+    #dashboard{display:none;width:100%;min-height:100vh;background:#0b0e14}
+    .dashboard-wrapper{display:flex;width:100%;min-height:100vh}
+    .dashboard-wrapper .sidebar{width:230px;background:#0f141e;padding:28px 16px 24px;display:flex;flex-direction:column;border-right:1px solid #1e2734;flex-shrink:0;height:100vh;overflow-y:auto;position:sticky;top:0}
+    .dashboard-wrapper .sidebar .logo{display:flex;align-items:center;gap:10px;margin-bottom:36px;padding-left:6px}
+    .dashboard-wrapper .sidebar .logo i{font-size:26px;color:#3b8cff}
+    .dashboard-wrapper .sidebar .logo h1{font-size:18px;font-weight:700;letter-spacing:.3px;background:linear-gradient(135deg,#f0f6ff,#7aaaff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .dashboard-wrapper .sidebar .logo span{font-size:11px;font-weight:400;color:#7a8ba0;display:block;margin-top:-2px;letter-spacing:.5px;-webkit-text-fill-color:#7a8ba0}
+    .dashboard-wrapper .sidebar nav{display:flex;flex-direction:column;gap:2px;flex:1}
+    .dashboard-wrapper .sidebar nav a{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:10px;color:#9aabbf;font-size:14px;font-weight:500;text-decoration:none;transition:.2s}
+    .dashboard-wrapper .sidebar nav a i{width:20px;font-size:15px;text-align:center}
+    .dashboard-wrapper .sidebar nav a:hover{background:#1a2533;color:#e8edf5}
+    .dashboard-wrapper .sidebar nav a.active{background:#1a2b40;color:#3b8cff;box-shadow:inset 3px 0 0 #3b8cff}
+    .dashboard-wrapper .sidebar .bottom-links{margin-top:auto;border-top:1px solid #1e2734;padding-top:16px;display:flex;flex-direction:column;gap:2px}
+    .dashboard-wrapper .main{flex:1;padding:28px 32px 32px;overflow-y:auto;max-height:100vh}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px}
+    .stat-card{background:#131b26;border-radius:16px;padding:20px 22px;border:1px solid #1e2734;transition:.2s}
+    .stat-card:hover{border-color:#2d4057}
+    .stat-card .label{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#7a8ba0;margin-bottom:6px}
+    .stat-card .value{font-size:34px;font-weight:700;letter-spacing:-.5px}
+    .stat-card .change{font-size:13px;margin-top:6px;display:flex;align-items:center;gap:6px}
+    .stat-card .change.up{color:#4cd9a0}
+    .stat-card .change.down{color:#f97575}
+    .stat-card .change i{font-size:12px}
+    .two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-bottom:28px}
+    .panel{background:#131b26;border-radius:16px;padding:20px 22px 22px;border:1px solid #1e2734}
+    .panel .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .panel .panel-header h3{font-size:16px;font-weight:600}
+    .panel .panel-header .badge{background:#1a2533;padding:4px 12px;border-radius:30px;font-size:12px;color:#9aabbf}
+    .alarm-feed{display:flex;flex-direction:column;gap:6px;max-height:370px;overflow-y:auto;padding-right:4px}
+    .alarm-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#0f141e;border-radius:10px;font-size:13px;border-left:3px solid #2d4057}
+    .alarm-item .icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .alarm-item .icon.red{background:#2a1a1a;color:#f97575}
+    .alarm-item .icon.yellow{background:#2a241a;color:#f7b731}
+    .alarm-item .icon.green{background:#142a22;color:#4cd9a0}
+    .alarm-item .icon.blue{background:#14222e;color:#3b8cff}
+    .alarm-item .info{flex:1}
+    .alarm-item .info .title{font-weight:500}
+    .alarm-item .info .desc{color:#7a8ba0;font-size:12px}
+    .alarm-item .time{color:#5a6f84;font-size:12px;white-space:nowrap}
+    .attack-feed{display:flex;flex-direction:column;gap:10px;max-height:370px;overflow-y:auto;padding-right:4px}
+    .attack-item{background:#0f141e;border-radius:10px;padding:12px 14px;border-left:3px solid #2d4057}
+    .attack-item .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+    .attack-item .top .event{font-weight:600;font-size:14px}
+    .attack-item .top .risk{font-size:11px;font-weight:600;padding:2px 12px;border-radius:30px;text-transform:uppercase}
+    .risk.high{background:#2a1a1a;color:#f97575}
+    .risk.medium{background:#2a241a;color:#f7b731}
+    .risk.low{background:#142a22;color:#4cd9a0}
+    .attack-item .bottom{display:flex;justify-content:space-between;align-items:center;color:#7a8ba0;font-size:13px}
+    .attack-item .bottom .email{display:flex;align-items:center;gap:6px}
+    .attack-item .bottom .email i{font-size:12px;color:#5a6f84}
+    .chart-placeholder{margin-top:6px;display:flex;align-items:flex-end;justify-content:space-between;height:100px;padding:6px 0;gap:6px}
+    .chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .chart-bar .bar{width:100%;border-radius:6px 6px 0 0;min-height:8px;background:#1e2734;transition:.3s}
+    .chart-bar .bar.fill1{height:42px;background:#3b8cff}
+    .chart-bar .bar.fill2{height:28px;background:#3b8cff;opacity:.8}
+    .chart-bar .bar.fill3{height:18px;background:#3b8cff;opacity:.6}
+    .chart-bar .bar.fill4{height:34px;background:#3b8cff;opacity:.9}
+    .chart-bar .bar.fill5{height:56px;background:#f7b731}
+    .chart-bar .bar.fill6{height:72px;background:#f97575}
+    .chart-bar .bar.fill7{height:48px;background:#3b8cff}
+    .chart-bar .label{font-size:10px;color:#5a6f84}
+    .bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-bottom:24px}
+    .bottom-grid .panel .status-badge{display:inline-block;padding:4px 16px;border-radius:30px;font-size:13px;font-weight:600;background:#142a22;color:#4cd9a0;margin-bottom:8px}
+    .bottom-grid .panel .sub-text{color:#7a8ba0;font-size:13px}
+    .dist-item{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:14px}
+    .dist-item .color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+    .dist-item .dist-label{flex:1}
+    .dist-item .dist-pct{color:#9aabbf;font-weight:500}
+    .dist-item .dist-bar-bg{width:80px;height:4px;background:#1e2734;border-radius:10px;overflow:hidden}
+    .dist-item .dist-bar-bg .dist-fill{height:100%;border-radius:10px}
+    .scan-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1a2533;font-size:14px}
+    .scan-row:last-child{border-bottom:none}
+    .scan-row .email{display:flex;align-items:center;gap:8px}
+    .scan-row .email i{color:#5a6f84;font-size:14px}
+    .scan-row .count{background:#1a2533;padding:2px 12px;border-radius:30px;font-size:13px;color:#b0c4d8}
+    .footer{text-align:center;color:#3d4d62;font-size:13px;padding-top:16px;border-top:1px solid #1a2533;margin-top:8px}
+    .logout-btn{cursor:pointer}
+    @media(max-width:900px){.auth-container{grid-template-columns:1fr;gap:30px}.features{grid-template-columns:1fr}}
+    @media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.bottom-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:768px){.dashboard-wrapper .sidebar{display:none}.dashboard-wrapper .main{padding:20px 16px}.stats-grid{grid-template-columns:1fr 1fr;gap:12px}.bottom-grid{grid-template-columns:1fr}.stat-card .value{font-size:26px}.main-header h2{font-size:20px}}
+    @media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="auth-container" id="authContainer">
+  <div class="col">
+    <div class="brand"><i class="fas fa-shield-alt"></i><div><h1>DIGITAL SHIELD</h1><span>DEFEND • DETECT • SECURE</span></div></div>
+    <p>Welcome Back! Sign in to continue protecting your digital world.</p>
+    <div class="tabs"><button class="active" data-tab="login">Login</button><button data-tab="signup">Sign Up</button></div>
+    <div class="tab-content active" id="tabLogin">
+      <form id="loginForm">
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••" required /></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="checkbox-group"><input type="checkbox" id="remember" /> <label for="remember">Remember Me</label></div>
+          <a href="#" class="forgot-link">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn-primary">LOGIN</button>
+        <div class="divider">OR</div>
+        <button type="button" class="btn-outline"><i class="fab fa-google"></i> Continue with Google</button>
+        <div class="auth-footer">Don't have an account? <a href="#" id="switchToSignup">Sign Up</a></div>
+      </form>
+    </div>
+    <div class="tab-content" id="tabSignup">
+      <form id="signupForm">
+        <div class="form-group"><label>Full Name</label><input type="text" placeholder="John Doe" required /></div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" required /></div>
+        <div class="form-group"><label>Username</label><input type="text" placeholder="johndoe" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••" required /></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="••••••••" required /></div>
+        <div class="password-strength"><i class="fas fa-check-circle"></i> Password Strength: Strong</div>
+        <div class="checkbox-group"><input type="checkbox" required /> <label>I agree to the Terms of Service and Privacy Policy</label></div>
+        <button type="submit" class="btn-primary">SIGN UP</button>
+        <div class="divider">OR</div>
+        <button type="button" class="btn-outline"><i class="fab fa-google"></i> Continue with Google</button>
+        <div class="auth-footer">Already have an account? <a href="#" id="switchToLogin">Login</a></div>
+      </form>
+    </div>
+  </div>
+  <div class="col">
+    <h2>Secure. Monitor. Protect.</h2>
+    <p>Digital Shield is your all-in-one cyber security companion.</p>
+    <div class="features">
+      <div class="feature-card"><i class="fas fa-shield-virus"></i><h4>Threat Detection</h4><p>Real-time threat monitoring</p></div>
+      <div class="feature-card"><i class="fas fa-lock"></i><h4>Data Protection</h4><p>Encrypt and secure your data</p></div>
+      <div class="feature-card"><i class="fas fa-eye"></i><h4>Live Monitoring</h4><p>24/7 security monitoring</p></div>
+      <div class="feature-card"><i class="fas fa-user-secret"></i><h4>Privacy First</h4><p>Your privacy is our priority</p></div>
+    </div>
+    <div style="margin-top:20px;padding:16px;background:#131b26;border-radius:16px;border-left:4px solid #3b8cff;">
+      <p style="color:#b0c4d8;">Your security. Our priority.</p>
+    </div>
+  </div>
+</div>
+<div id="dashboard">
+  <div class="dashboard-wrapper">
+    <aside class="sidebar">
+      <div class="logo"><i class="fas fa-shield-alt"></i><div><h1>DIGITAL SHIELD</h1><span>SECURITY DASHBOARD</span></div></div>
+      <nav>
+        <a href="#" class="active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="#"><i class="fas fa-bolt"></i> Live Attacks</a>
+        <a href="#"><i class="fas fa-bell"></i> Alerts</a>
+        <a href="#"><i class="fas fa-users"></i> Users</a>
+        <a href="#"><i class="fas fa-history"></i> Scan History</a>
+        <a href="#"><i class="fas fa-chart-line"></i> Statistics</a>
+        <a href="#"><i class="fas fa-shield-virus"></i> Firewall</a>
+        <a href="#"><i class="fas fa-cog"></i> Settings</a>
+        <a href="#"><i class="fas fa-file-alt"></i> Logs</a>
+      </nav>
+      <div class="bottom-links">
+        <a href="#"><i class="fas fa-user-circle"></i> Profile</a>
+        <a href="#" id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="main-header"><h2>Dashboard</h2><div class="date-badge"><i class="fas fa-calendar-alt"></i> <span id="currentDate">Loading...</span></div></div>
+      <section class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="label">TOTAL EVENTS</div><div class="value" id="statEvents">0</div><div class="change up"><i class="fas fa-arrow-up"></i> +0 today</div></div>
+        <div class="stat-card"><div class="label">TOTAL ALERTS</div><div class="value" id="statAlerts">0</div><div class="change up"><i class="fas fa-arrow-up"></i> +0 today</div></div>
+        <div class="stat-card"><div class="label">INCIDENTS</div><div class="value" id="statIncidents">0</div><div class="change up"><i class="fas fa-arrow-up"></i> +0 today</div></div>
+        <div class="stat-card"><div class="label">THREAT LEVEL</div><div class="value" id="statThreatLevel">0%</div><div class="change up"><i class="fas fa-arrow-up"></i> +0%</div></div>
+      </section>
+      <div class="two-col">
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-bell" style="margin-right:8px;color:#3b8cff"></i> Recent Alerts</h3><span class="badge" id="alarmBadge">0</span></div><div class="alarm-feed" id="alarmFeed"></div></div>
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-broadcast" style="margin-right:8px;color:#f97575"></i> Live Event Stream</h3><span class="badge" id="attackBadge">0 events</span></div><div class="attack-feed" id="attackFeed"></div></div>
+      </div>
+      <div class="two-col" style="margin-bottom:28px">
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-chart-area" style="margin-right:8px;color:#f7b731"></i> Threat Level Over Time</h3><span class="badge">24 Hours</span></div>
+          <div class="chart-placeholder"><div class="chart-bar"><div class="bar fill1"></div><span class="label">10 PM</span></div><div class="chart-bar"><div class="bar fill2"></div><span class="label">2 AM</span></div><div class="chart-bar"><div class="bar fill3"></div><span class="label">6 AM</span></div><div class="chart-bar"><div class="bar fill4"></div><span class="label">10 AM</span></div><div class="chart-bar"><div class="bar fill5"></div><span class="label">2 PM</span></div><div class="chart-bar"><div class="bar fill6"></div><span class="label">6 PM</span></div><div class="chart-bar"><div class="bar fill7"></div><span class="label">10 PM</span></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:#5a6f84"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3b8cff;margin-right:4px"></span> Normal</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f7b731;margin-right:4px"></span> Elevated</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f97575;margin-right:4px"></span> Critical</span></div>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column;justify-content:center">
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+            <div><div class="label" style="font-size:13px;color:#7a8ba0;text-transform:uppercase;letter-spacing:.5px">Current Threat Level</div><div style="font-size:42px;font-weight:700;margin:4px 0 2px" id="threatLevelValue">0%</div><div style="color:#f7b731;font-size:14px"><i class="fas fa-arrow-up"></i> <span id="threatChange">0%</span> from yesterday</div></div>
+            <div style="flex:1;min-width:120px"><div style="display:flex;justify-content:space-between;font-size:13px;color:#9aabbf"><span>Safe</span><span>Critical</span></div><div style="height:8px;background:#1e2734;border-radius:10px;overflow:hidden;margin-top:4px"><div style="width:68%;height:100%;background:linear-gradient(90deg,#4cd9a0,#f7b731,#f97575);border-radius:10px" id="threatBarFill"></div></div><div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#b0c4d8"><span><span style="color:#4cd9a0">●</span> Low 12%</span><span><span style="color:#f7b731">●</span> Medium 20%</span><span><span style="color:#f97575">●</span> High 68%</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-grid">
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-chart-pie" style="margin-right:8px;color:#3b8cff"></i> Alert Distribution</h3><span class="badge" id="distTotal">0 total</span></div><div style="margin:6px 0 12px"><div class="status-badge"><i class="fas fa-shield-alt"></i> ACTIVE</div><div class="sub-text">All protections enabled</div></div><div id="alertDistribution"></div></div>
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-server" style="margin-right:8px;color:#f97575"></i> Top Sources</h3><span class="badge">by count</span></div><div id="topSources"></div></div>
+        <div class="panel"><div class="panel-header"><h3><i class="fas fa-exclamation-circle" style="margin-right:8px;color:#f7b731"></i> Recent Incidents</h3><span class="badge" id="incidentBadge">0</span></div><div id="recentIncidents"></div></div>
+      </div>
+      <div class="footer">© 2025 Digital Shield Security System. All rights reserved.</div>
+    </main>
+  </div>
+</div>
+<script>
+  (function() {
+    const API_BASE = '';
+    let socket = null;
+    let token = localStorage.getItem('access_token');
+
+    const authContainer = document.getElementById('authContainer');
+    const dashboard = document.getElementById('dashboard');
+
+    const statEvents = document.getElementById('statEvents');
+    const statAlerts = document.getElementById('statAlerts');
+    const statIncidents = document.getElementById('statIncidents');
+    const statThreatLevel = document.getElementById('statThreatLevel');
+    const threatLevelValue = document.getElementById('threatLevelValue');
+    const threatBarFill = document.getElementById('threatBarFill');
+    const threatChange = document.getElementById('threatChange');
+    const alarmFeed = document.getElementById('alarmFeed');
+    const alarmBadge = document.getElementById('alarmBadge');
+    const attackFeed = document.getElementById('attackFeed');
+    const attackBadge = document.getElementById('attackBadge');
+    const alertDistribution = document.getElementById('alertDistribution');
+    const topSources = document.getElementById('topSources');
+    const recentIncidents = document.getElementById('recentIncidents');
+    const distTotal = document.getElementById('distTotal');
+    const incidentBadge = document.getElementById('incidentBadge');
+    const currentDateSpan = document.getElementById('currentDate');
+
+    const tabs = document.querySelectorAll('.tabs button');
+    const loginTab = document.getElementById('tabLogin');
+    const signupTab = document.getElementById('tabSignup');
+
+    function activateTab(tabId) {
+      tabs.forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`.tabs button[data-tab="${tabId}"]`).classList.add('active');
+      loginTab.classList.toggle('active', tabId === 'login');
+      signupTab.classList.toggle('active', tabId === 'signup');
+    }
+    tabs.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+    document.getElementById('switchToSignup').addEventListener('click', (e) => { e.preventDefault(); activateTab('signup'); });
+    document.getElementById('switchToLogin').addEventListener('click', (e) => { e.preventDefault(); activateTab('login'); });
+
+    function showDashboard() {
+      authContainer.style.display = 'none';
+      dashboard.style.display = 'block';
+      loadDashboardData();
+      if (!socket) {
+        connectWebSocket(localStorage.getItem('access_token'));
+      }
+    }
+    function showAuth() {
+      authContainer.style.display = 'grid';
+      dashboard.style.display = 'none';
+      if (socket) { socket.disconnect(); socket = null; }
+    }
+
+    function connectWebSocket(token) {
+      if (!token) return;
+      socket = io(window.location.origin, {
+        auth: { token: token }
+      });
+      socket.on('connect', () => console.log('WS connected'));
+      socket.on('connect_error', (err) => console.log('WS error', err));
+      socket.on('new_alert', (alert) => { console.log('New alert:', alert); loadDashboardData(); });
+      socket.on('new_incident', (incident) => { console.log('New incident:', incident); loadDashboardData(); });
+      socket.on('new_event', (event) => { console.log('New event:', event); appendEvent(event); });
+    }
+
+    function appendEvent(event) {
+      const feed = attackFeed;
+      const item = document.createElement('div');
+      item.className = 'attack-item';
+      const severity = event.severity || 'info';
+      const riskClass = severity === 'critical' ? 'high' : severity === 'warning' ? 'medium' : 'low';
+      item.innerHTML = `
+        <div class="top"><span class="event">${event.type || 'Event'}</span><span class="risk ${riskClass}">${severity.toUpperCase()}</span></div>
+        <div class="bottom"><span class="email"><i class="fas fa-envelope"></i> ${event.source || 'unknown'}</span><span>${event.timestamp ? new Date(event.timestamp).toLocaleTimeString() : 'now'}</span></div>
+      `;
+      feed.prepend(item);
+      while (feed.children.length > 20) feed.removeChild(feed.lastChild);
+      attackBadge.textContent = feed.children.length + ' events';
+    }
+
+    async function loadDashboardData() {
+      const token = localStorage.getItem('access_token');
+      if (!token) { showAuth(); return; }
+      try {
+        const res = await fetch(`${API_BASE}/soc/stats`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          if (res.status === 401) {
+            const refreshed = await refreshToken();
+            if (refreshed) return loadDashboardData();
+            else { showAuth(); return; }
+          }
+          throw new Error('Failed to fetch stats');
+        }
+        const data = await res.json();
+
+        statEvents.textContent = data.total_events || 0;
+        statAlerts.textContent = data.total_alerts || 0;
+        statIncidents.textContent = data.total_incidents || 0;
+        const threat = data.threat_level || 0;
+        statThreatLevel.textContent = threat + '%';
+        threatLevelValue.textContent = threat + '%';
+        threatBarFill.style.width = Math.min(threat, 100) + '%';
+        threatChange.textContent = (threat - 10) + '%';
+
+        const alerts = data.recent_alerts || [];
+        alarmFeed.innerHTML = '';
+        alerts.forEach(alert => {
+          const div = document.createElement('div');
+          div.className = 'alarm-item';
+          let iconClass = 'blue';
+          let icon = 'info-circle';
+          if (alert.severity === 'high') { iconClass = 'red'; icon = 'bolt'; }
+          else if (alert.severity === 'medium') { iconClass = 'yellow'; icon = 'exclamation-triangle'; }
+          else if (alert.severity === 'low') { iconClass = 'green'; icon = 'check-circle'; }
+          div.innerHTML = `
+            <div class="icon ${iconClass}"><i class="fas fa-${icon}"></i></div>
+            <div class="info"><div class="title">${alert.type || 'Alert'}</div><div class="desc">${alert.description || ''}</div></div>
+            <div class="time">${alert.timestamp ? new Date(alert.timestamp).toLocaleTimeString() : ''}</div>
+          `;
+          alarmFeed.appendChild(div);
+        });
+        alarmBadge.textContent = alerts.length;
+
+        const incidents = data.recent_incidents || [];
+        const incidentContainer = document.getElementById('recentIncidents');
+        incidentContainer.innerHTML = '';
+        incidents.forEach(inc => {
+          const div = document.createElement('div');
+          div.className = 'scan-row';
+          div.innerHTML = `
+            <span class="email"><i class="fas fa-bug"></i> ${inc.title || 'Incident'}</span>
+            <span class="count" style="background:${inc.status === 'open' ? '#2a1a1a' : '#142a22'}; color:${inc.status === 'open' ? '#f97575' : '#4cd9a0'}">${inc.status || 'new'}</span>
+          `;
+          incidentContainer.appendChild(div);
+        });
+        incidentBadge.textContent = incidents.length;
+
+        const sources = data.top_sources || [{source: '192.168.1.1', count: 12}, {source: '10.0.0.2', count: 8}];
+        topSources.innerHTML = '';
+        sources.forEach(src => {
+          const div = document.createElement('div');
+          div.className = 'dist-item';
+          div.innerHTML = `
+            <span class="color-dot" style="background:#3b8cff"></span>
+            <span class="dist-label">${src.source}</span>
+            <span class="dist-pct">${src.count}</span>
+            <div class="dist-bar-bg"><div class="dist-fill" style="width:${Math.min(100, src.count*5)}%;background:#3b8cff"></div></div>
+          `;
+          topSources.appendChild(div);
+        });
+
+        distTotal.textContent = alerts.length + ' total';
+        const dist = { 'Bruteforce': 3, 'Malware': 2, 'Policy': 1 };
+        alertDistribution.innerHTML = '';
+        const colors = ['#f97575', '#f7b731', '#4cd9a0'];
+        let idx = 0;
+        for (const [key, value] of Object.entries(dist)) {
+          const pct = ((value / alerts.length) * 100).toFixed(1) || 0;
+          const div = document.createElement('div');
+          div.className = 'dist-item';
+          div.innerHTML = `
+            <span class="color-dot" style="background:${colors[idx % colors.length]}"></span>
+            <span class="dist-label">${key}</span>
+            <span class="dist-pct">${value} (${pct}%)</span>
+            <div class="dist-bar-bg"><div class="dist-fill" style="width:${pct}%;background:${colors[idx % colors.length]}"></div></div>
+          `;
+          alertDistribution.appendChild(div);
+          idx++;
+        }
+
+        const now = new Date();
+        currentDateSpan.textContent = now.toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+      }
+    }
+
+    async function refreshToken() {
+      const refresh = localStorage.getItem('refresh_token');
+      if (!refresh) return false;
+      try {
+        const res = await fetch(`${API_BASE}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refresh })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          localStorage.setItem('access_token', data.access_token);
+          return true;
+        }
+        return false;
+      } catch { return false; }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.querySelector('#loginForm input[type="email"]').value.trim();
+      const password = document.querySelector('#loginForm input[type="password"]').value.trim();
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          localStorage.setItem('access_token', data.access_token);
+          localStorage.setItem('refresh_token', data.refresh_token);
+          connectWebSocket(data.access_token);
+          showDashboard();
+        } else {
+          alert(data.error || 'Login failed');
+        }
+      } catch (err) {
+        alert('Cannot connect to server.');
+        console.error(err);
+      }
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.querySelector('#signupForm input[type="text"]').value.trim();
+      const email = document.querySelector('#signupForm input[type="email"]').value.trim();
+      const username = document.querySelector('#signupForm input[placeholder*="username"]')?.value.trim() || '';
+      const password = document.querySelector('#signupForm input[type="password"]').value.trim();
+      const confirm = document.querySelectorAll('#signupForm input[type="password"]')[1]?.value.trim() || '';
+      if (password !== confirm) { alert('Passwords do not match'); return; }
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          localStorage.setItem('access_token', data.access_token);
+          localStorage.setItem('refresh_token', data.refresh_token);
+          connectWebSocket(data.access_token);
+          showDashboard();
+        } else {
+          alert(data.error || 'Signup failed');
+        }
+      } catch (err) {
+        alert('Cannot connect to server.');
+        console.error(err);
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem('access_token');
+      if (token) {
+        try {
+          await fetch(`${API_BASE}/auth/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+        } catch(e) {}
+      }
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      if (socket) { socket.disconnect(); socket = null; }
+      showAuth();
+    });
+
+    document.querySelectorAll('.btn-outline').forEach(btn => {
+      btn.addEventListener('click', () => alert('Google auth not implemented.'));
+    });
+    document.querySelector('.forgot-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Password reset functionality would be here.');
+    });
+
+    if (localStorage.getItem('access_token')) {
+      loadDashboardData().then(() => showDashboard()).catch(() => showAuth());
+    } else {
+      showAuth();
+    }
+  })();
+</script>
+</body>
+</html>
