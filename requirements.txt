@@ -4,3 +4,4 @@ flask-socketio==5.3.4
 eventlet==0.33.3
 PyJWT==2.8.0
 python-socketio==5.9.0
+gunicorn==23.0.0
